@@ -1,0 +1,13 @@
+# 비밀값과 로컬 산출물은 절대 커밋하지 않음
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.db
+*.sqlite3
+node_modules/
+frontend/dist/
+.pytest_cache/

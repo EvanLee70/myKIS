@@ -1,0 +1,56 @@
+# Render 배포 설정. 비밀값은 sync: false 로 두어 Render 화면에서 직접 입력한다.
+services:
+  - type: web
+    name: mykis
+    runtime: python
+    region: singapore
+    plan: starter            # 24시간 동작을 위해 잠들지 않는 유료 플랜 필요
+    buildCommand: pip install -r backend/requirements.txt && cd frontend && npm ci && npm run build
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mykis-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: LIVE_TRADING
+        value: "false"       # 실전 주문은 확인 후 true 로 변경
+      - key: CYCLE_MINUTES
+        value: "30"
+      - key: MARKETS
+        value: KR,US
+      - key: MAX_DRAWDOWN
+        value: "0.5"
+      - key: ANTHROPIC_MODEL
+        value: claude-opus-5-5
+      - key: OPENAI_MODEL
+        value: gpt-5
+      - key: AI_WEB_SEARCH
+        value: "true"
+      - key: DEBATE_MAX_ROUNDS
+        value: "3"
+      - key: KIS_APP_KEY
+        sync: false
+      - key: KIS_APP_SECRET
+        sync: false
+      - key: KIS_ACCOUNT
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: INITIAL_EQUITY
+        sync: false
+
+databases:
+  - name: mykis-db
+    region: singapore
+    plan: basic-256mb
